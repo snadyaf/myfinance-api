@@ -1,1 +1,11 @@
-const r=require('express').Router(),c=require('../controllers/transfersController');r.get('/',c.list);r.post('/',c.create);r.get('/:id',c.get);r.delete('/:id',c.cancel);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const transfersController = require('../controllers/transfersController');
+
+rotas.get('/', transfersController.list);
+rotas.post('/', transfersController.create);
+rotas.get('/:id', transfersController.get);
+rotas.delete('/:id', transfersController.cancel);
+
+module.exports = rotas;

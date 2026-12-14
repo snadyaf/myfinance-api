@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const Users = sequelize.define('Users', {
 
@@ -57,5 +59,6 @@ const Users = sequelize.define('Users', {
     createdAt: 'created_at',
     updatedAt: 'updated_at'
 });
+
 
 module.exports = Users;

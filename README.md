@@ -25,3 +25,14 @@ Não versionar `.env`. Senhas são armazenadas com bcrypt. Endpoints privados ex
 - `/api/transfers`, `/api/goals`, `/api/budgets`.
 
 A recuperação de senha depende de um provedor de e-mail/transacional ainda não configurado. Não há envio automático de link nesta versão.
+
+
+## Recuperação de senha por e-mail
+
+A API envia os links de redefinição usando a API do Resend (Node.js 18+). Configure no ambiente do backend:
+
+- `RESEND_API_KEY`: chave da API do Resend.
+- `EMAIL_FROM`: remetente verificado no Resend, por exemplo `MyFinance <no-reply@seudominio.com>`.
+- `FRONTEND_URL`: URL pública do frontend (também usada no CORS), sem caminho adicional.
+
+A tabela `password_resets` é criada pelo `sequelize.sync()` já executado na inicialização. Os tokens são aleatórios, armazenados somente como hash, expiram em 30 minutos e são de uso único. Em desenvolvimento, configure um remetente/domínio autorizado no Resend para que o envio seja efetivo.

@@ -1,1 +1,11 @@
-const r=require('express').Router(),c=require('../controllers/usersController');r.get('/profile',c.profile);r.put('/profile',c.updateProfile);r.put('/password',c.changePassword);r.delete('/account',c.deleteAccount);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const usersController = require('../controllers/usersController');
+
+rotas.get('/profile', usersController.profile);
+rotas.put('/profile', usersController.updateProfile);
+rotas.put('/password', usersController.changePassword);
+rotas.delete('/account', usersController.deleteAccount);
+
+module.exports = rotas;

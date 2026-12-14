@@ -1,1 +1,11 @@
-const r=require('express').Router(),c=require('../controllers/reportsController');r.get('/income',c.income);r.get('/expenses',c.expenses);r.get('/cash-flow',c.cashFlow);r.get('/export/csv',c.exportCsv);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const reportsController = require('../controllers/reportsController');
+
+rotas.get('/income', reportsController.income);
+rotas.get('/expenses', reportsController.expenses);
+rotas.get('/cash-flow', reportsController.cashFlow);
+rotas.get('/export/csv', reportsController.exportCsv);
+
+module.exports = rotas;

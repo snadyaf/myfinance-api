@@ -1,6 +1,18 @@
 const { Categories } = require('../models');
-async function list(req,res){const rows=await Categories.findAll({where:{[require('sequelize').Op.or]:[{user_id:req.user.id},{user_id:null}]},order:[['is_default','DESC'],['name','ASC']]});res.json(rows)}
-async function create(req,res){const {name,type,color,icon}=req.body;if(!name||!['income','expense'].includes(type))return res.status(400).json({mensagem:'Nome e tipo válido são obrigatórios.'});const row=await Categories.create({user_id:req.user.id,name,type,color,icon,is_default:false,status:'active'});res.status(201).json(row)}
-async function update(req,res){const row=await Categories.findOne({where:{id:req.params.id,user_id:req.user.id,is_default:false}});if(!row)return res.status(404).json({mensagem:'Categoria personalizada não encontrada.'});await row.update({name:req.body.name??row.name,type:req.body.type??row.type,color:req.body.color??row.color,icon:req.body.icon??row.icon});res.json(row)}
-async function remove(req,res){const row=await Categories.findOne({where:{id:req.params.id,user_id:req.user.id,is_default:false}});if(!row)return res.status(404).json({mensagem:'Categoria personalizada não encontrada.'});await row.update({status:'inactive'});res.json({mensagem:'Categoria desativada.'})}
+
+async function list(request,response){const rows=await Categories.findAll({where:{[require('sequelize').Op.or]:[{user_id:request.user.id},{user_id:null}]},order:[['is_default','DESC'],['name','ASC']]});
+response.json(rows)}
+async function create(request,response){const {name,type,color,icon}=request.body;
+if(!name||!['income','expense'].includes(type))return response.status(400).json({mensagem:'Nome e tipo válido são obrigatórios.'});
+const row=await Categories.create({user_id:request.user.id,name,type,color,icon,is_default:false,status:'active'});
+response.status(201).json(row)}
+async function update(request,response){const row=await Categories.findOne({where:{id:request.params.id,user_id:request.user.id,is_default:false}});
+if(!row)return response.status(404).json({mensagem:'Categoria personalizada não encontrada.'});
+await row.update({name:request.body.name??row.name,type:request.body.type??row.type,color:request.body.color??row.color,icon:request.body.icon??row.icon});
+response.json(row)}
+async function remove(request,response){const row=await Categories.findOne({where:{id:request.params.id,user_id:request.user.id,is_default:false}});
+if(!row)return response.status(404).json({mensagem:'Categoria personalizada não encontrada.'});
+await row.update({status:'inactive'});
+response.json({mensagem:'Categoria desativada.'})}
 module.exports={list,create,update,remove};
+

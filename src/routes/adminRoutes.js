@@ -1,1 +1,14 @@
-const r=require('express').Router(),c=require('../controllers/adminController');r.use((req,res,next)=>req.user.role==='admin'?next():res.status(403).json({mensagem:'Acesso restrito ao administrador.'}));r.get('/users',c.users);r.patch('/users/:id/status',c.updateUserStatus);r.get('/indicators',c.indicators);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const adminController = require('../controllers/adminController');
+
+rotas.use((request, response, next) => {
+    if (request.user.role === 'admin') return next();
+    return response.status(403).json({ mensagem: 'Acesso restrito ao administrador.' });
+});
+rotas.get('/users', adminController.users);
+rotas.patch('/users/:id/status', adminController.updateUserStatus);
+rotas.get('/indicators', adminController.indicators);
+
+module.exports = rotas;

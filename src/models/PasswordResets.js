@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const PasswordResets = sequelize.define('PasswordResets', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -13,4 +15,6 @@ const PasswordResets = sequelize.define('PasswordResets', {
   timestamps: false
 });
 
+
 module.exports = PasswordResets;
+

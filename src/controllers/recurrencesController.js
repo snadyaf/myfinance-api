@@ -1,6 +1,151 @@
-const {RecurringExpenses,Accounts,Categories}=require('../models');const {Op}=require('sequelize');
-async function list(req,res){res.json(await RecurringExpenses.findAll({where:{user_id:req.user.id},order:[['next_occurrence','ASC']]}))}
-async function create(req,res){const {account_id,category_id,description,amount,frequency,start_date,next_occurrence}=req.body;if(!account_id||!category_id||!description||!(Number(amount)>0)||!['weekly','monthly','bimonthly','quarterly','semiannual','annual'].includes(frequency)||!start_date||!next_occurrence)return res.status(400).json({mensagem:'Dados da recorrência inválidos.'});const [a,c]=await Promise.all([Accounts.findOne({where:{id:account_id,user_id:req.user.id}}),Categories.findOne({where:{id:category_id,status:'active',[Op.or]:[{user_id:req.user.id},{user_id:null}]}})]);if(!a||!c||c.type!=='expense')return res.status(400).json({mensagem:'Conta ou categoria de despesa inválida.'});const x=await RecurringExpenses.create({...req.body,user_id:req.user.id,status:'active'});res.status(201).json(x)}
-async function update(req,res){const x=await RecurringExpenses.findOne({where:{id:req.params.id,user_id:req.user.id}});if(!x)return res.status(404).json({mensagem:'Recorrência não encontrada.'});await x.update({account_id:req.body.account_id??x.account_id,category_id:req.body.category_id??x.category_id,description:req.body.description??x.description,amount:req.body.amount??x.amount,frequency:req.body.frequency??x.frequency,start_date:req.body.start_date??x.start_date,end_date:req.body.end_date??x.end_date,next_occurrence:req.body.next_occurrence??x.next_occurrence});res.json(x)}
-async function pause(req,res){return change(req,res,'paused')}async function resume(req,res){return change(req,res,'active')}async function close(req,res){return change(req,res,'ended')}async function change(req,res,status){const x=await RecurringExpenses.findOne({where:{id:req.params.id,user_id:req.user.id}});if(!x)return res.status(404).json({mensagem:'Recorrência não encontrada.'});await x.update({status});res.json(x)}
-module.exports={list,create,update,pause,resume,close};
+const {
+    RecurringExpenses,
+    Accounts,
+    Categories
+} = require('../models');
+const { Op } = require('sequelize');
+
+async function list(request, response) {
+    const recurringExpenses = await RecurringExpenses.findAll({
+        where: { user_id: request.user.id },
+        order: [['next_occurrence', 'ASC']]
+    });
+
+    return response.json(recurringExpenses);
+}
+
+async function create(request, response) {
+    const {
+        account_id,
+        category_id,
+        description,
+        amount,
+        frequency,
+        start_date,
+        next_occurrence
+    } = request.body;
+
+    const allowedFrequencies = [
+        'weekly',
+        'monthly',
+        'bimonthly',
+        'quarterly',
+        'semiannual',
+        'annual'
+    ];
+
+    if (
+        !account_id ||
+        !category_id ||
+        !description ||
+        !(Number(amount) > 0) ||
+        !allowedFrequencies.includes(frequency) ||
+        !start_date ||
+        !next_occurrence
+    ) {
+        return response.status(400).json({
+            mensagem: 'Dados da recorrência inválidos.'
+        });
+    }
+
+    const [account, category] = await Promise.all([
+        Accounts.findOne({
+            where: {
+                id: account_id,
+                user_id: request.user.id
+            }
+        }),
+        Categories.findOne({
+            where: {
+                id: category_id,
+                status: 'active',
+                [Op.or]: [
+                    { user_id: request.user.id },
+                    { user_id: null }
+                ]
+            }
+        })
+    ]);
+
+    if (!account || !category || category.type !== 'expense') {
+        return response.status(400).json({
+            mensagem: 'Conta ou categoria de despesa inválida.'
+        });
+    }
+
+    const recurringExpense = await RecurringExpenses.create({
+        ...request.body,
+        user_id: request.user.id,
+        status: 'active'
+    });
+
+    return response.status(201).json(recurringExpense);
+}
+
+async function update(request, response) {
+    const recurringExpense = await RecurringExpenses.findOne({
+        where: {
+            id: request.params.id,
+            user_id: request.user.id
+        }
+    });
+
+    if (!recurringExpense) {
+        return response.status(404).json({
+            mensagem: 'Recorrência não encontrada.'
+        });
+    }
+
+    await recurringExpense.update({
+        account_id: request.body.account_id ?? recurringExpense.account_id,
+        category_id: request.body.category_id ?? recurringExpense.category_id,
+        description: request.body.description ?? recurringExpense.description,
+        amount: request.body.amount ?? recurringExpense.amount,
+        frequency: request.body.frequency ?? recurringExpense.frequency,
+        start_date: request.body.start_date ?? recurringExpense.start_date,
+        end_date: request.body.end_date ?? recurringExpense.end_date,
+        next_occurrence: request.body.next_occurrence ?? recurringExpense.next_occurrence
+    });
+
+    return response.json(recurringExpense);
+}
+
+async function pause(request, response) {
+    return changeStatus(request, response, 'paused');
+}
+
+async function resume(request, response) {
+    return changeStatus(request, response, 'active');
+}
+
+async function close(request, response) {
+    return changeStatus(request, response, 'ended');
+}
+
+async function changeStatus(request, response, status) {
+    const recurringExpense = await RecurringExpenses.findOne({
+        where: {
+            id: request.params.id,
+            user_id: request.user.id
+        }
+    });
+
+    if (!recurringExpense) {
+        return response.status(404).json({
+            mensagem: 'Recorrência não encontrada.'
+        });
+    }
+
+    await recurringExpense.update({ status });
+
+    return response.json(recurringExpense);
+}
+
+module.exports = {
+    list,
+    create,
+    update,
+    pause,
+    resume,
+    close
+};

@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const Categories = sequelize.define('Categories', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -17,4 +19,6 @@ const Categories = sequelize.define('Categories', {
   updatedAt: 'updated_at'
 });
 
+
 module.exports = Categories;
+

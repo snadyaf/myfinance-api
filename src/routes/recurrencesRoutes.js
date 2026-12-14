@@ -1,1 +1,13 @@
-const r=require('express').Router(),c=require('../controllers/recurrencesController');r.get('/',c.list);r.post('/',c.create);r.put('/:id',c.update);r.patch('/:id/pause',c.pause);r.patch('/:id/resume',c.resume);r.delete('/:id',c.close);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const recorrenciaController = require('../controllers/recurrencesController');
+
+rotas.get('/', recorrenciaController.list);
+rotas.post('/', recorrenciaController.create);
+rotas.put('/:id', recorrenciaController.update);
+rotas.patch('/:id/pause', recorrenciaController.pause);
+rotas.patch('/:id/resume', recorrenciaController.resume);
+rotas.delete('/:id', recorrenciaController.close);
+
+module.exports = rotas;

@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const CreditCards = sequelize.define('CreditCards', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -18,4 +20,6 @@ const CreditCards = sequelize.define('CreditCards', {
   updatedAt: 'updated_at'
 });
 
+
 module.exports = CreditCards;
+

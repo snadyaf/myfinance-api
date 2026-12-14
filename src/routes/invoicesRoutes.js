@@ -1,1 +1,9 @@
-const r=require('express').Router(),c=require('../controllers/invoicesController');r.get('/:id',c.get);r.patch('/:id/pay',c.pay);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const invoicesController = require('../controllers/invoicesController');
+
+rotas.get('/:id', invoicesController.get);
+rotas.patch('/:id/pay', invoicesController.pay);
+
+module.exports = rotas;

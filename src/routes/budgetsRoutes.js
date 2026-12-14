@@ -1,1 +1,12 @@
-const r=require('express').Router(),c=require('../controllers/budgetsController');r.get('/',c.list);r.post('/',c.create);r.get('/:id/progress',c.progress);r.get('/:id',c.get);r.put('/:id',c.update);module.exports=r;
+const express = require('express');
+const rotas = express.Router();
+
+const budgetsController = require('../controllers/budgetsController');
+
+rotas.get('/', budgetsController.list);
+rotas.post('/', budgetsController.create);
+rotas.get('/:id/progress', budgetsController.progress);
+rotas.get('/:id', budgetsController.get);
+rotas.put('/:id', budgetsController.update);
+
+module.exports = rotas;

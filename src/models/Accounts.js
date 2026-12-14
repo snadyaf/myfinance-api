@@ -1,6 +1,8 @@
 
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const Accounts = sequelize.define('Accounts', {
 
@@ -72,4 +74,6 @@ const Accounts = sequelize.define('Accounts', {
   indexes: [{ fields: ['user_id', 'status'] }]
 });
 
+
 module.exports = Accounts;
+

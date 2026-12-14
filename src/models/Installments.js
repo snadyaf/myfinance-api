@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const Installments = sequelize.define('Installments', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -17,4 +19,6 @@ const Installments = sequelize.define('Installments', {
   indexes: [{ unique: true, fields: ['purchase_id', 'installment_number'] }, { fields: ['invoice_id'] }]
 });
 
+
 module.exports = Installments;
+

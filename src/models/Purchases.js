@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const Purchases = sequelize.define('Purchases', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -17,4 +19,6 @@ const Purchases = sequelize.define('Purchases', {
   updatedAt: 'updated_at'
 });
 
+
 module.exports = Purchases;
+

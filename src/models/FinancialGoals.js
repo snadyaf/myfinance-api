@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const FinancialGoals = sequelize.define('FinancialGoals', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -16,4 +18,6 @@ const FinancialGoals = sequelize.define('FinancialGoals', {
   updatedAt: 'updated_at'
 });
 
+
 module.exports = FinancialGoals;
+

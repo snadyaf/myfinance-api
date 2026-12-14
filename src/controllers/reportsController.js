@@ -1,7 +1,135 @@
-const {Op}=require('sequelize');const {Transactions,FinancialMovements,Categories,Accounts}=require('../models');
-function where(req,type){const w={user_id:req.user.id,type};const dateField='competence_date';if(req.query.from||req.query.to){w[dateField]={};if(req.query.from)w[dateField][Op.gte]=req.query.from;if(req.query.to)w[dateField][Op.lte]=req.query.to}if(req.query.category_id)w.category_id=req.query.category_id;if(req.query.account_id)w.account_id=req.query.account_id;return w}
-async function income(req,res){return aggregate(req,res,'income')}async function expenses(req,res){return aggregate(req,res,'expense')}
-async function aggregate(req,res,type){const rows=await Transactions.findAll({where:where(req,type),include:[{model:Categories,as:'category',attributes:['name']} ]});let total=0,realized=0,pending=0;const groups={};for(const r of rows){const n=Number(r.amount);total+=n;if((type==='income'&&r.status==='received')||(type==='expense'&&r.status==='paid'))realized+=n;else if(r.status==='pending'||r.status==='overdue')pending+=n;const k=r.category?.name||'Sem categoria';groups[k]=(groups[k]||0)+n}res.json({total,realized,pending,by_category:Object.entries(groups).map(([name,total])=>({name,total}))})}
-async function cashFlow(req,res){const w={user_id:req.user.id};if(req.query.from||req.query.to){w.movement_date={};if(req.query.from)w.movement_date[Op.gte]=req.query.from;if(req.query.to)w.movement_date[Op.lte]=req.query.to}const ms=await FinancialMovements.findAll({where:w});const accounts=await Accounts.findAll({where:{user_id:req.user.id}});const initial=accounts.reduce((s,a)=>s+Number(a.initial_balance),0);const before= req.query.from ? await FinancialMovements.findAll({where:{user_id:req.user.id,movement_date:{[Op.lt]:req.query.from}}}) : [];const opening=initial+before.reduce((s,m)=>s+(m.type==='income'?1:-1)*Number(m.amount),0);const inflow=ms.filter(m=>m.type==='income').reduce((s,m)=>s+Number(m.amount),0);const outflow=ms.filter(m=>m.type==='expense').reduce((s,m)=>s+Number(m.amount),0);res.json({opening_balance:opening,inflow,outflow,closing_balance:opening+inflow-outflow})}
-async function exportCsv(req,res){const type=req.query.report==='expenses'?'expense':'income';const rows=await Transactions.findAll({where:where(req,type),include:[{model:Categories,as:'category',attributes:['name']}]});const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=['descricao;tipo;valor;categoria;competencia;vencimento;status',...rows.map(r=>[r.description,r.type,r.amount,r.category?.name,r.competence_date,r.due_date,r.status].map(esc).join(';'))].join('\n');res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="myfinance-relatorio.csv"');res.send('\ufeff'+csv)}
-module.exports={income,expenses,cashFlow,exportCsv};
+const { Op } = require('sequelize');
+const { Transactions, FinancialMovements, Categories, Accounts } = require('../models');
+
+function buildTransactionFilters(request, type) {
+    const filters = {
+        user_id: request.user.id,
+        type,
+        status: { [Op.ne]: 'canceled' }
+    };
+
+    if (request.query.from || request.query.to) {
+        filters.competence_date = {};
+        if (request.query.from) filters.competence_date[Op.gte] = request.query.from;
+        if (request.query.to) filters.competence_date[Op.lte] = request.query.to;
+    }
+
+    if (request.query.category_id) filters.category_id = request.query.category_id;
+    if (request.query.account_id) filters.account_id = request.query.account_id;
+    return filters;
+}
+
+async function aggregate(request, response, type) {
+    const rows = await Transactions.findAll({
+        where: buildTransactionFilters(request, type),
+        include: [{ model: Categories, as: 'category', attributes: ['name'] }]
+    });
+
+    let total = 0;
+    let realized = 0;
+    let pending = 0;
+    const grouped = new Map();
+
+    for (const transaction of rows) {
+        const amount = Number(transaction.amount);
+        total += amount;
+
+        const realizedStatus = type === 'income' ? 'received' : 'paid';
+        if (transaction.status === realizedStatus) {
+            realized += amount;
+        } else if (['pending', 'overdue'].includes(transaction.status)) {
+            pending += amount;
+        }
+
+        const categoryName = transaction.category?.name || 'Sem categoria';
+        grouped.set(categoryName, (grouped.get(categoryName) || 0) + amount);
+    }
+
+    return response.json({
+        total,
+        realized,
+        pending,
+        by_category: [...grouped.entries()].map(([name, categoryTotal]) => ({
+            name,
+            total: categoryTotal
+        }))
+    });
+}
+
+async function income(request, response) {
+    return aggregate(request, response, 'income');
+}
+
+async function expenses(request, response) {
+    return aggregate(request, response, 'expense');
+}
+
+async function cashFlow(request, response) {
+    const filters = { user_id: request.user.id };
+    if (request.query.from || request.query.to) {
+        filters.movement_date = {};
+        if (request.query.from) filters.movement_date[Op.gte] = request.query.from;
+        if (request.query.to) filters.movement_date[Op.lte] = request.query.to;
+    }
+
+    const [movements, accounts] = await Promise.all([
+        FinancialMovements.findAll({ where: filters }),
+        Accounts.findAll({ where: { user_id: request.user.id } })
+    ]);
+
+    const initialBalance = accounts.reduce((total, account) => total + Number(account.initial_balance || 0), 0);
+    const previousMovements = request.query.from
+        ? await FinancialMovements.findAll({
+            where: {
+                user_id: request.user.id,
+                movement_date: { [Op.lt]: request.query.from }
+            }
+        })
+        : [];
+
+    const openingBalance = initialBalance + previousMovements.reduce(
+        (total, movement) => total + (movement.type === 'income' ? 1 : -1) * Number(movement.amount),
+        0
+    );
+    const inflow = movements
+        .filter((movement) => movement.type === 'income')
+        .reduce((total, movement) => total + Number(movement.amount), 0);
+    const outflow = movements
+        .filter((movement) => movement.type === 'expense')
+        .reduce((total, movement) => total + Number(movement.amount), 0);
+
+    return response.json({
+        opening_balance: openingBalance,
+        inflow,
+        outflow,
+        closing_balance: openingBalance + inflow - outflow
+    });
+}
+
+async function exportCsv(request, response) {
+    const type = request.query.report === 'expenses' ? 'expense' : 'income';
+    const rows = await Transactions.findAll({
+        where: buildTransactionFilters(request, type),
+        include: [{ model: Categories, as: 'category', attributes: ['name'] }]
+    });
+
+    const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = [
+        'descricao;tipo;valor;categoria;competencia;vencimento;status',
+        ...rows.map((transaction) => [
+            transaction.description,
+            transaction.type,
+            transaction.amount,
+            transaction.category?.name,
+            transaction.competence_date,
+            transaction.due_date,
+            transaction.status
+        ].map(escapeCsv).join(';'))
+    ].join('\n');
+
+    response.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    response.setHeader('Content-Disposition', 'attachment; filename="myfinance-relatorio.csv"');
+    return response.send('\ufeff' + csv);
+}
+
+module.exports = { income, expenses, cashFlow, exportCsv };

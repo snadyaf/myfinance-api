@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const FinancialMovements = sequelize.define('FinancialMovements', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -18,4 +20,6 @@ const FinancialMovements = sequelize.define('FinancialMovements', {
   indexes: [{ fields: ['user_id', 'movement_date'] }, { fields: ['account_id', 'movement_date'] }, { fields: ['transaction_id'] }, { fields: ['transfer_id'] }]
 });
 
+
 module.exports = FinancialMovements;
+

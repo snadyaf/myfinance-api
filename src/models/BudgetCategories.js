@@ -1,5 +1,7 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
+
 
 const BudgetCategories = sequelize.define('BudgetCategories', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -14,4 +16,6 @@ const BudgetCategories = sequelize.define('BudgetCategories', {
   indexes: [{ unique: true, fields: ['budget_id', 'category_id'] }]
 });
 
+
 module.exports = BudgetCategories;
+

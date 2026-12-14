@@ -36,6 +36,8 @@ const Accounts = sequelize.define('Accounts', {
                 'savings',
                 'cash',
                 'digital_wallet',
+                'wallet',
+                'digital',
                 'investment',
                 'other'
             ]]
@@ -66,7 +68,8 @@ const Accounts = sequelize.define('Accounts', {
     tableName: 'accounts',
     timestamps: true,
     createdAt: 'created_at',
-    updatedAt: 'updated_at'
+    updatedAt: 'updated_at',
+  indexes: [{ fields: ['user_id', 'status'] }]
 });
 
 module.exports = Accounts;

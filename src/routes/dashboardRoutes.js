@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/dashboardController');r.get('/summary',c.summary);r.get('/cash-flow',c.cashFlow);r.get('/expenses-by-category',c.expensesByCategory);r.get('/monthly-comparison',c.monthlyComparison);r.get('/recent-transactions',c.recent);module.exports=r;

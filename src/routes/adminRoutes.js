@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/adminController');r.use((req,res,next)=>req.user.role==='admin'?next():res.status(403).json({mensagem:'Acesso restrito ao administrador.'}));r.get('/users',c.users);r.patch('/users/:id/status',c.updateUserStatus);r.get('/indicators',c.indicators);module.exports=r;

@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/purchasesController');r.get('/',c.list);r.post('/',c.create);r.get('/:id/installments',c.installments);r.get('/:id',c.get);r.delete('/:id',c.remove);module.exports=r;

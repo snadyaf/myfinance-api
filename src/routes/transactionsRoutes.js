@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/transactionsController');r.get('/',c.list);r.get('/:id',c.get);r.post('/',c.create);r.put('/:id',c.update);r.delete('/:id',c.cancel);r.patch('/:id/pay',c.pay);r.patch('/:id/receive',c.receive);module.exports=r;

@@ -1,8 +1,1 @@
-const express = require('express');
-const router = express.Router();
-
-const usersController = require('../controllers/usersController');
-
-router.post('/', usersController.createUser);
-
-module.exports = router;
+const r=require('express').Router(),c=require('../controllers/usersController');r.get('/profile',c.profile);r.put('/profile',c.updateProfile);r.put('/password',c.changePassword);r.delete('/account',c.deleteAccount);module.exports=r;

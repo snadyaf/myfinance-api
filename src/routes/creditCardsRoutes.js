@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/creditCardsController');r.get('/',c.list);r.post('/',c.create);r.get('/:id/invoices',c.invoices);r.put('/:id',c.update);r.delete('/:id',c.remove);module.exports=r;

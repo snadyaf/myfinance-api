@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/budgetsController');r.get('/',c.list);r.post('/',c.create);r.get('/:id/progress',c.progress);r.get('/:id',c.get);r.put('/:id',c.update);module.exports=r;

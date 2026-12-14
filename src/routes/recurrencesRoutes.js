@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/recurrencesController');r.get('/',c.list);r.post('/',c.create);r.put('/:id',c.update);r.patch('/:id/pause',c.pause);r.patch('/:id/resume',c.resume);r.delete('/:id',c.close);module.exports=r;

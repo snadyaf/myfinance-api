@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/reportsController');r.get('/income',c.income);r.get('/expenses',c.expenses);r.get('/cash-flow',c.cashFlow);r.get('/export/csv',c.exportCsv);module.exports=r;

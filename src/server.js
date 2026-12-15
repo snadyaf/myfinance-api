@@ -10,9 +10,9 @@ const app = express();
 
 const allowedOrigins = [
     'http://localhost:5173',
-    'https://myfinance-app-eight.vercel.app'
+    'https://myfinance-app-eight.vercel.app',
+    'https://myfinance-g77m0jpa0-my-finance-95a2.vercel.app'
 ];
-
 app.use((request, response, next) => {
     const origin = request.headers.origin;
 

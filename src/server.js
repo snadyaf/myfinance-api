@@ -8,20 +8,29 @@ const errorHandler = require('./middlewares/errorMiddleware');
 
 const app = express();
 
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
-    .split(',')
-    .map(origin => origin.trim());
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://myfinance-app-eight.vercel.app'
+];
 
 app.use((request, response, next) => {
     const origin = request.headers.origin;
 
-    if (origin && allowedOrigins.includes(origin)) {
+    if (allowedOrigins.includes(origin)) {
         response.setHeader('Access-Control-Allow-Origin', origin);
     }
 
+    response.setHeader(
+        'Access-Control-Allow-Methods',
+        'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+    );
+
+    response.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization'
+    );
+
     response.setHeader('Vary', 'Origin');
-    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
 
     if (request.method === 'OPTIONS') {
         return response.sendStatus(204);
